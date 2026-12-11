@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Rescue V2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1119;color:#f4f6fa;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{color:#e9bd59}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button{background:#e9bd59;color:#111;border:0;padding:13px;border-radius:9px;font-weight:bold}
+.card{background:#171f2b;border:1px solid #303c4e;border-radius:14px;padding:18px;margin:14px 0}
+input,select{width:100%;padding:13px;margin:7px 0;background:#0c1119;color:white;border:1px solid #465267;border-radius:8px}
+.lead{border-bottom:1px solid #303c4e;padding:12px 0}
+.muted{color:#a6b2c3}
+</style>
+</head>
+<body>
+<header>
+<h1>LEAD RESCUE <small>V2</small></h1>
+<span class="muted">PLUMBING CRM</span>
+</header>
+
+<nav>
+<button onclick="show('overview')">Overview</button>
+<button onclick="show('leads')">Lead Inbox</button>
+<button onclick="show('add')">Add Lead</button>
+</nav>
+
+<main id="app"></main>
+
+<script>
+let leads=JSON.parse(localStorage.getItem('lr2')||'[]');
+
+function save(){
+ localStorage.setItem('lr2',JSON.stringify(leads));
+}
+
+function show(page){
+ const app=document.getElementById('app');
+
+ if(page==='overview'){
+ app.innerHTML=`
+ <h2>Business Overview</h2>
+ <div class="card"><h2>${leads.length}</h2> Total Leads</div>
+ <div class="card"><h2>${leads.filter(x=>x.status==='Booked').length}</h2> Booked Jobs</div>
+ <div class="card"><h2>${leads.filter(x=>x.status==='New').length}</h2> New Inquiries</div>
+ <div class="card">Welcome to Lead Rescue V2.</div>`;
+ }
+
+ if(page==='leads'){
+ app.innerHTML='<h2>Lead Inbox</h2>'+
+ (leads.length?leads.map((l,i)=>`
+ <div class="card">
+ <h3>${safe(l.name)}</h3>
+ <p>${safe(l.need)}</p>
+ <p>${safe(l.phone)}</p>
+ <p>Status: ${safe(l.status)}</p>
+ <button onclick="changeStatus(${i})">Update Status</button>
+ </div>`).join(''):'<p>No leads yet. Add your first lead.</p>');
+ }
+
+ if(page==='add'){
+ app.innerHTML=`
+ <h2>Add New Lead</h2>
+ <div class="card">
+ <input id="name" placeholder="Customer name">
+ <input id="phone" placeholder="Phone number">
+ <input id="need" placeholder="Plumbing problem">
+ <select id="urgency">
+ <option>Routine</option>
+ <option>Today</option>
+ <option>Emergency</option>
+ </select>
+ <button onclick="addLead()">Save Lead</button>
+ </div>`;
+ }
+}
+
+function addLead(){
+ const name=document.getElementById('name').value.trim();
+ const phone=document.getElementById('phone').value.trim();
+ const need=document.getElementById('need').value.trim();
+ if(!name||!phone||!need){alert('Complete all three fields.');return;}
+ leads.push({name,phone,need,status:'New'});
+ save();
+ show('leads');
+}
+
+function changeStatus(i){
+ const statuses=['New','Contacted','Follow-up','Booked','Closed'];
+ const current=statuses.indexOf(leads[i].status);
+ leads[i].status=statuses[(current+1)%statuses.length];
+ save();
+ show('leads');
+}
+
+function safe(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+show('overview');
+</script>
+</body>
+</html>
