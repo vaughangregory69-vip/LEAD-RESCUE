@@ -86,16 +86,78 @@ async function renderLeads(){
  const app=document.getElementById('app');if(!leads.length){app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';return}
  let out='<h2>Lead Inbox</h2>';leads.forEach(l=>{const c=l.customer||{};out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>${safe(c.phone||'No phone provided')}</p><p>Urgency: ${safe(l.urgency)}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="changeStatus('${safe(l.id)}')">Update Status</button></div>`});app.innerHTML=out
 }
-async function addLead(){
- if(!currentBusiness){message('Log in and set up your business first.');return}
- const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim(),need=document.getElementById('serviceType').value.trim(),urgency=document.getElementById('urgency').value;
- if(!name||!need){message('Enter the customer name and plumbing problem.');return}
- const {data:customer,error:ce}=await db.from('customers').insert({business_id:currentBusiness.id,display_name:name,phone:phone||null}).select('id').single();
- if(ce){message('Customer save failed: '+ce.message);return}
- const {error:le}=await db.from('leads').insert({business_id:currentBusiness.id,customer_id:customer.id,source:'manual',service_type:need,urgency,status:'new'});
- if(le){message('Lead save failed: '+le.message);return}
- await loadLeads();showPage('leads');message('Lead saved to your database.')
 }
+ 
+async function addLead(){
+ if(!currentBusiness){
+  message('Log in and set up your business first.');
+  return;
+ }
+
+ const name=document.getElementById('customerName').value.trim();
+ const phone=document.getElementById('customerPhone').value.trim();
+ const need=document.getElementById('serviceType').value.trim();
+ const urgency=document.getElementById('urgency').value;
+
+ if(!name||!need){
+  message('Enter the customer name and plumbing problem.');
+  return;
+ }
+
+ const {data:customer,error:ce}=await db
+  .from('customers')
+  .insert({
+   business_id:currentBusiness.id,
+   display_name:name,
+   phone:phone||null
+  })
+  .select('id')
+  .single();
+
+ if(ce){
+  message('Customer save failed: '+ce.message);
+  return;
+ }
+
+ const {data:lead,error:le}=await db
+  .from('leads')
+  .insert({
+   business_id:currentBusiness.id,
+   customer_id:customer.id,
+   source:'manual',
+   service_type:need,
+   urgency,
+   status:'new'
+  })
+  .select('id')
+  .single();
+
+ if(le){
+  message('Lead save failed: '+le.message);
+  return;
+ }
+
+ await loadLeads();
+ showPage('leads');
+
+ const {error:notifyError}=await db.functions.invoke(
+  'dynamic-responder',
+  {
+   body:{
+    business_id:currentBusiness.id,
+    lead_id:lead.id
+   }
+  }
+ );
+
+ if(notifyError){
+  message('Lead saved, but email notification failed: '+notifyError.message);
+  return;
+ }
+
+ message('Lead saved! Owner email notification sent.');
+}
+
 async function changeStatus(id){
  const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'];
  const lead=leads.find(x=>x.id===id);
