@@ -129,39 +129,19 @@ async function refreshDashboard(){
  
 function renderOverview(){
  const app=document.getElementById('app');
-
  if(!currentBusiness){
   app.innerHTML='<h2>Owner Account</h2><div class="card">Log in or create an owner account to set up your business.</div>';
   return;
  }
-
  const newLeads=leads.filter(l=>l.status==='new');
-
- let alertCard='';
-
- if(newLeads.length){
-  alertCard=`
-   <div class="card" style="border:2px solid #e9bd59">
-    <h2 style="color:#e9bd59">🔔 New Lead Alert</h2>
-    <h3>${newLeads.length} new ${newLeads.length===1?'lead':'leads'} need attention</h3>
-    <p>You have new plumbing inquiries waiting in your inbox.</p>
-    <button onclick="showPage('leads')">Review New Leads</button>
-   </div>`;
- }else{
-  alertCard=`
-   <div class="card">
-    <h3>All caught up!</h3>
-    <p class="muted">No new leads waiting for review.</p>
-   </div>`;
- }
+ const alertCard=newLeads.length
+  ? `<div class="card" style="border:2px solid #e9bd59"><h2>🔔 New Lead Alert</h2><h3>${newLeads.length} new leads need attention</h3><button onclick="showPage('leads')">Review New Leads</button></div>`
+  : '<div class="card"><h3>All caught up!</h3><p>No new leads waiting for review.</p></div>';
 
  app.innerHTML=`
   <h2>Business Overview</h2>
   ${alertCard}
-  <div class="card">
-   <h3>${safe(currentBusiness.business_name)}</h3>
-   <p class="muted">${safe(currentBusiness.service_area||'')}</p>
-  </div>
+  <div class="card"><h3>${safe(currentBusiness.business_name)}</h3><p>${safe(currentBusiness.service_area||'')}</p></div>
   <div class="card"><h2>${leads.length}</h2>Total Leads</div>
   <div class="card"><h2>${leads.filter(l=>l.status==='booked').length}</h2>Booked Jobs</div>
   <div class="card"><h2>${newLeads.length}</h2>New Inquiries</div>
@@ -176,9 +156,24 @@ async function refreshDashboard(){
  message('Dashboard refreshed.');
 }
 
- if(!currentBusiness){showPage('account');message('Log in and set up your business first.');return}await loadLeads();
- const app=document.getElementById('app');if(!leads.length){app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';return}
- let out='<h2>Lead Inbox</h2>';leads.forEach(l=>{const c=l.customer||{};out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>${safe(c.phone||'No phone provided')}</p><p>Urgency: ${safe(l.urgency)}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="changeStatus('${safe(l.id)}')">Update Status</button></div>`});app.innerHTML=out
+async function renderLeads(){
+ if(!currentBusiness){
+  showPage('account');
+  message('Log in and set up your business first.');
+  return;
+ }
+ await loadLeads();
+ const app=document.getElementById('app');
+ if(!leads.length){
+  app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';
+  return;
+ }
+ let out='<h2>Lead Inbox</h2>';
+ leads.forEach(l=>{
+  const c=l.customer||{};
+  out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>${safe(c.phone||'No phone provided')}</p><p>Urgency: ${safe(l.urgency)}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="changeStatus('${safe(l.id)}')">Update Status</button></div>`;
+ });
+ app.innerHTML=out;
 }
 async function addLead(){
  if(!currentBusiness){
