@@ -96,10 +96,26 @@ async function addLead(){
  if(le){message('Lead save failed: '+le.message);return}
  await loadLeads();showPage('leads');message('Lead saved to your database.')
 }
-async function changeStatus(id)}
-const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'],lead=leads.find(x=>x.id===id);if(!lead)return; next=choices[(choices.indexOf(lead.status)+1)%choices.length];
- const {error}=await db.from('leads').update({status:next}).eq('id',id).eq('business_id',currentBusiness.id);
- if(error){message('Status update failed: '+error.message);return}await loadLeads();renderLeads();message('Lead status updated to '+next+'.')
+async function changeStatus(id){
+ const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'];
+ const lead=leads.find(x=>x.id===id);
+ if(!lead)return;
+ const current=choices.indexOf(lead.status);
+ const next=choices[(current+1)%choices.length];
+
+ const {error}=await db.from('leads')
+ .update({status:next})
+ .eq('id',id)
+ .eq('business_id',currentBusiness.id);
+
+ if(error){
+  message('Status update failed: '+error.message);
+  return;
+ }
+
+ await loadLeads();
+ renderLeads();
+ message('Lead status updated to '+next+'.');
 }
 db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){currentUser=null;currentBusiness=null;leads=[]}});
 (async function init(){const {data,error}=await db.auth.getSession();if(error){showPage('account');message('Could not check your login: '+error.message);return}if(data.session){currentUser=data.session.user;await loadBusiness()}else showPage('account')})();
