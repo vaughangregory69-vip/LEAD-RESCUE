@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+8px<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -133,7 +133,24 @@ async function loginOwner(email,password){
   password:password
  });
  if(error){alert(error.message);return;}
- alert('Welcome back!');
+
+ const {data:business,error:businessError}=await db
+  .from('businesses')
+  .select('id,business_name')
+  .limit(1)
+  .maybeSingle();
+
+ if(businessError){
+  alert('Business lookup failed: '+businessError.message);
+  return;
+ }
+
+ if(!business){
+  show('businessSetup');
+  return;
+ }
+
+ alert('Welcome back, '+business.business_name+'!');
  show('overview');
 }
 show('overview');
