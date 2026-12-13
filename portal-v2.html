@@ -163,6 +163,38 @@ async function loginOwner(email,password){
  alert('Welcome back, '+business.business_name+'!');
  show('overview');
 }
+async function createBusiness(){
+ const businessName=document.getElementById('businessName').value.trim();
+ const serviceArea=document.getElementById('serviceArea').value.trim();
+
+ if(!businessName){
+  alert('Enter your business name.');
+  return;
+ }
+
+ const {data:{user},error:userError}=await db.auth.getUser();
+
+ if(userError||!user){
+  alert('Please log in again.');
+  return;
+ }
+
+ const {error}=await db.from('businesses').insert({
+  owner_id:user.id,
+  business_name:businessName,
+  trade:'plumbing',
+  service_area:serviceArea||null,
+  timezone:'America/Chicago'
+ });
+
+ if(error){
+  alert('Business setup failed: '+error.message);
+  return;
+ }
+
+ alert('Business profile saved!');
+ show('overview');
+}
 show('overview');
 </script>
 </body>
