@@ -1,116 +1,109 @@
-⁷8px<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lead Rescue V2</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0c1119;color:#f4f6fa;font-family:Arial,sans-serif;padding:20px}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{color:#e9bd59}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-button{background:#e9bd59;color:#111;border:0;padding:13px;border-radius:9px;font-weight:bold}
-.card{background:#171f2b;border:1px solid #303c4e;border-radius:14px;padding:18px;margin:14px 0}
-input,select{width:100%;padding:13px;margin:7px 0;background:#0c1119;color:white;border:1px solid #465267;border-radius:8px}
-.lead{border-bottom:1px solid #303c4e;padding:12px 0}
-.muted{color:#a6b2c3}
+*{box-sizing:border-box}body{margin:0;background:#0c1119;color:#f4f6fa;font-family:Arial,sans-serif;padding:20px;max-width:900px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{color:#e9bd59;margin:12px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}button{background:#e9bd59;color:#111;border:0;padding:13px 16px;border-radius:9px;font-weight:bold;font-size:15px;cursor:pointer;margin:4px}
+button.secondary{background:#303c4e;color:#fff}.card{background:#171f2b;border:1px solid #303c4e;border-radius:14px;padding:18px;margin:14px 0}
+input,select{width:100%;padding:13px;margin:7px 0;background:#0c1119;color:white;border:1px solid #465267;border-radius:8px;font-size:16px}
+label{display:block;margin-top:10px;color:#c5cfdd}.muted{color:#a6b2c3}.status{color:#e9bd59;font-weight:bold}
+.notice{padding:12px;border-radius:9px;background:#202c3b;margin:12px 0;white-space:pre-wrap}.hidden{display:none}
 </style>
 </head>
 <body>
-<header>
-<h1>LEAD RESCUE <small>V2</small></h1>
-<span class="muted">PLUMBING CRM</span>
-</header>
-
+<header><h1>LEAD RESCUE <small>V2</small></h1><span class="muted">PLUMBING CRM · OMAHA, NE</span></header>
 <nav>
-<button onclick="show('overview')">Overview</button>
-<button onclick="show('leads')">Lead Inbox</button>
-<button onclick="addLead()">Save Lead</button>
-
-function changeStatus(i){
- const statuses=['New','Contacted','Follow-up','Booked','Closed'];
- const current=statuses.indexOf(leads[i].status);
- leads[i].status=statuses[(current+1)%statuses.length];
- save();
- show('leads');
+<button onclick="showPage('overview')">Overview</button><button onclick="showPage('leads')">Lead Inbox</button>
+<button onclick="showPage('add')">Add Lead</button><button onclick="showPage('account')">Owner Account</button>
+</nav>
+<div id="notice" class="notice hidden" role="status"></div><main id="app"></main>
+<script>
+const SUPABASE_URL='https://zmwrufjmzhhbidoahixl.supabase.co';
+const SUPABASE_KEY='sb_publishable__Aqj_tn-GlsNfeKW294kYw_hRTHoMvs';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,currentBusiness=null,leads=[];
+function message(t){const n=document.getElementById('notice');n.textContent=t;n.classList.remove('hidden')}
+function clearMessage(){const n=document.getElementById('notice');n.textContent='';n.classList.add('hidden')}
+function safe(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(p){
+ clearMessage();const app=document.getElementById('app');
+ if(p==='account'){app.innerHTML=`<h2>Owner Account</h2><div class="card"><label>Email address</label><input id="ownerEmail" type="email" placeholder="Email address"><label>Password</label><input id="ownerPassword" type="password" placeholder="Password"><button onclick="registerOwner()">Create Account</button><button onclick="loginOwner()">Log In</button><button class="secondary" onclick="logoutOwner()">Log Out</button></div>`;return}
+ if(p==='businessSetup'){app.innerHTML=`<h2>Set Up Your Business</h2><div class="card"><label>Business name</label><input id="businessName" placeholder="Business name"><label>City or ZIP code</label><input id="serviceArea" value="Omaha, Nebraska"><button onclick="createBusiness()">Save Business Profile</button></div>`;return}
+ if(p==='add'){app.innerHTML=`<h2>Add New Lead</h2><div class="card"><label>Customer name</label><input id="customerName" placeholder="Customer name"><label>Phone number</label><input id="customerPhone" type="tel" placeholder="Phone number"><label>Plumbing problem</label><input id="serviceType" placeholder="Example: leaking pipe"><label>Urgency</label><select id="urgency"><option value="routine">Routine</option><option value="today">Today</option><option value="emergency">Emergency</option></select><button onclick="addLead()">Save Lead</button></div>`;return}
+ if(p==='leads'){renderLeads();return}renderOverview()
 }
-
-function safe(value){
- return String(value).replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
- }[c]));
+function signedOut(){currentUser=null;currentBusiness=null;leads=[];showPage('account');message('Please log in to access your business leads.')}
+async function registerOwner(){
+ const email=document.getElementById('ownerEmail').value.trim(),password=document.getElementById('ownerPassword').value;
+ if(!email||password.length<6){message('Enter a valid email and a password of at least 6 characters.');return}
+ const {data,error}=await db.auth.signUp({email,password});if(error){message('Registration failed: '+error.message);return}
+ if(data.session){currentUser=data.user;showPage('businessSetup');message('Account created. Set up your business profile.')}
+ else message('Registration submitted. Confirm your email, then return here and log in.')
 }
-
-async function registerOwner(email,password){
- const {data,error}=await db.auth.signUp({
-  email:email,
-  password:password
- });
- if(error){alert(error.message);return;}
- alert('Registration submitted. Check your email if confirmation is required.');
+async function loginOwner(){
+ const email=document.getElementById('ownerEmail').value.trim(),password=document.getElementById('ownerPassword').value;
+ if(!email||!password){message('Enter your email and password.');return}
+ const {data,error}=await db.auth.signInWithPassword({email,password});if(error){message('Login failed: '+error.message);return}
+ currentUser=data.user;await loadBusiness()
 }
-
-async function loginOwner(email,password){
- const {data,error}=await db.auth.signInWithPassword({
-  email:email,
-  password:password
- });
- if(error){alert(error.message);return;}
-
- const {data:business,error:businessError}=await db
-  .from('businesses')
-  .select('id,business_name')
-  .limit(1)
-  .maybeSingle();
-
- if(businessError){
-  alert('Business lookup failed: '+businessError.message);
-  return;
- }
-
- if(!business){
-  show('businessSetup');
-  return;
- }
-
- alert('Welcome back, '+business.business_name+'!');
- show('overview');
+async function logoutOwner(){const {error}=await db.auth.signOut();if(error){message('Log out failed: '+error.message);return}signedOut();message('You are logged out.')}
+async function loadBusiness(){
+ if(!currentUser){const {data,error}=await db.auth.getUser();if(error||!data.user){signedOut();return}currentUser=data.user}
+ const {data,error}=await db.from('businesses').select('id,business_name,trade,service_area,timezone').eq('owner_id',currentUser.id).limit(1).maybeSingle();
+ if(error){message('Business lookup failed: '+error.message);return}
+ if(!data){currentBusiness=null;showPage('businessSetup');return}
+ currentBusiness=data;await loadLeads();showPage('overview');message('Signed in to '+currentBusiness.business_name+'.')
 }
 async function createBusiness(){
- const businessName=document.getElementById('businessName').value.trim();
- const serviceArea=document.getElementById('serviceArea').value.trim();
-
- if(!businessName){
-  alert('Enter your business name.');
-  return;
- }
-
- const {data:{user},error:userError}=await db.auth.getUser();
-
- if(userError||!user){
-  alert('Please log in again.');
-  return;
- }
-
- const {error}=await db.from('businesses').insert({
-  owner_id:user.id,
-  business_name:businessName,
-  trade:'plumbing',
-  service_area:serviceArea||null,
-  timezone:'America/Chicago'
- });
-
- if(error){
-  alert('Business setup failed: '+error.message);
-  return;
- }
-
- alert('Business profile saved!');
- show('overview');
+ const businessName=document.getElementById('businessName').value.trim(),serviceArea=document.getElementById('serviceArea').value.trim();
+ if(!businessName){message('Enter your business name.');return}
+ const {data,error:userError}=await db.auth.getUser();if(userError||!data.user){message('Please log in again before saving your business.');return}currentUser=data.user;
+ const {data:existing,error:lookupError}=await db.from('businesses').select('id,business_name,trade,service_area,timezone').eq('owner_id',currentUser.id).limit(1).maybeSingle();
+ if(lookupError){message('Business lookup failed: '+lookupError.message);return}
+ if(existing){currentBusiness=existing;await loadLeads();showPage('overview');message('Your business profile already exists.');return}
+ const {data:created,error}=await db.from('businesses').insert({owner_id:currentUser.id,business_name:businessName,trade:'plumbing',service_area:serviceArea||'Omaha, Nebraska',timezone:'America/Chicago'}).select('id,business_name,trade,service_area,timezone').single();
+ if(error){message('Business setup failed: '+error.message);return}currentBusiness=created;leads=[];showPage('overview');message('Business profile saved!')
 }
-show('overview');
+async function loadLeads(){
+ if(!currentBusiness)return;
+ const {data,error}=await db.from('leads').select('id,business_id,customer_id,source,service_type,description,urgency,status,created_at').eq('business_id',currentBusiness.id).order('created_at',{ascending:false});
+ if(error){message('Could not load leads: '+error.message);return}
+ const rows=data||[],ids=[...new Set(rows.map(x=>x.customer_id).filter(Boolean))];let map={};
+ if(ids.length){const {data:cs,error:ce}=await db.from('customers').select('id,display_name,phone,email').in('id',ids);if(ce)message('Lead list loaded, but customer details failed: '+ce.message);(cs||[]).forEach(c=>map[c.id]=c)}
+ leads=rows.map(l=>({...l,customer:map[l.customer_id]||null}))
+}
+function renderOverview(){
+ const app=document.getElementById('app');if(!currentBusiness){app.innerHTML='<h2>Owner Account</h2><div class="card">Log in or create an owner account to set up your business.</div>';return}
+ app.innerHTML=`<h2>Business Overview</h2><div class="card"><h3>${safe(currentBusiness.business_name)}</h3><p class="muted">${safe(currentBusiness.service_area||'')}</p></div><div class="card"><h2>${leads.length}</h2>Total Leads</div><div class="card"><h2>${leads.filter(l=>l.status==='booked').length}</h2>Booked Jobs</div><div class="card"><h2>${leads.filter(l=>l.status==='new').length}</h2>New Inquiries</div><button onclick="showPage('leads')">Open Lead Inbox</button>`
+}
+async function renderLeads(){
+ if(!currentBusiness){showPage('account');message('Log in and set up your business first.');return}await loadLeads();
+ const app=document.getElementById('app');if(!leads.length){app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';return}
+ let out='<h2>Lead Inbox</h2>';leads.forEach(l=>{const c=l.customer||{};out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>${safe(c.phone||'No phone provided')}</p><p>Urgency: ${safe(l.urgency)}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="changeStatus('${safe(l.id)}')">Update Status</button></div>`});app.innerHTML=out
+}
+async function addLead(){
+ if(!currentBusiness){message('Log in and set up your business first.');return}
+ const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim(),need=document.getElementById('serviceType').value.trim(),urgency=document.getElementById('urgency').value;
+ if(!name||!need){message('Enter the customer name and plumbing problem.');return}
+ const {data:customer,error:ce}=await db.from('customers').insert({business_id:currentBusiness.id,display_name:name,phone:phone||null}).select('id').single();
+ if(ce){message('Customer save failed: '+ce.message);return}
+ const {error:le}=await db.from('leads').insert({business_id:currentBusiness.id,customer_id:customer.id,source:'manual',service_type:need,urgency,status:'new'});
+ if(le){message('Lead save failed: '+le.message);return}
+ await loadLeads();showPage('leads');message('Lead saved to your database.')
+}
+async function changeStatus(id){
+ const choices=['new','contacted','follow-up','booked','closed'],lead=leads.find(x=>x.id===id);if(!lead)return;
+ const next=choices[(choices.indexOf(lead.status)+1)%choices.length];
+ const {error}=await db.from('leads').update({status:next}).eq('id',id).eq('business_id',currentBusiness.id);
+ if(error){message('Status update failed: '+error.message);return}await loadLeads();renderLeads();message('Lead status updated to '+next+'.')
+}
+db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){currentUser=null;currentBusiness=null;leads=[]}});
+(async function init(){const {data,error}=await db.auth.getSession();if(error){showPage('account');message('Could not check your login: '+error.message);return}if(data.session){currentUser=data.session.user;await loadBusiness()}else showPage('account')})();
 </script>
 </body>
 </html>
