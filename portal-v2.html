@@ -44,7 +44,17 @@ function save(){
 
 function show(page){
  const app=document.getElementById('app');
-
+if(page==='account'){
+ app.innerHTML=`
+ <h2>Owner Account</h2>
+ <div class="card">
+ <input id="ownerEmail" type="email" placeholder="Email address">
+ <input id="ownerPassword" type="password" placeholder="Password">
+ <button onclick="registerOwner(document.getElementById('ownerEmail').value,document.getElementById('ownerPassword').value)">Create Account</button>
+ <button onclick="loginOwner(document.getElementById('ownerEmail').value,document.getElementById('ownerPassword').value)">Log In</button>
+ </div>`;
+ return;
+}
  if(page==='overview'){
  app.innerHTML=`
  <h2>Business Overview</h2>
