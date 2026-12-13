@@ -96,9 +96,8 @@ async function addLead(){
  if(le){message('Lead save failed: '+le.message);return}
  await loadLeads();showPage('leads');message('Lead saved to your database.')
 }
-async function changeStatus(id){
- const choices=['new','contacted','follow-up','booked','closed'],lead=leads.find(x=>x.id===id);if(!lead)return;
- const next=choices[(choices.indexOf(lead.status)+1)%choices.length];
+async function changeStatus(id)}
+const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'],lead=leads.find(x=>x.id===id);if(!lead)return; next=choices[(choices.indexOf(lead.status)+1)%choices.length];
  const {error}=await db.from('leads').update({status:next}).eq('id',id).eq('business_id',currentBusiness.id);
  if(error){message('Status update failed: '+error.message);return}await loadLeads();renderLeads();message('Lead status updated to '+next+'.')
 }
