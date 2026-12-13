@@ -77,8 +77,56 @@ async function loadLeads(){
  if(ids.length){const {data:cs,error:ce}=await db.from('customers').select('id,display_name,phone,email').in('id',ids);if(ce)message('Lead list loaded, but customer details failed: '+ce.message);(cs||[]).forEach(c=>map[c.id]=c)}
  leads=rows.map(l=>({...l,customer:map[l.customer_id]||null}))
 }
+
 function renderOverview(){
- const app=document.getElementById('app');if(!currentBusiness){app.innerHTML='<h2>Owner Account</h2><div class="card">Log in or create an owner account to set up your business.</div>';return}
+ const app=document.getElementById('app');
+
+ if(!currentBusiness){
+  app.innerHTML='<h2>Owner Account</h2><div class="card">Log in or create an owner account to set up your business.</div>';
+  return;
+ }
+
+ const newLeads=leads.filter(l=>l.status==='new');
+
+ let alertCard='';
+
+ if(newLeads.length){
+  alertCard=`
+   <div class="card" style="border:2px solid #e9bd59">
+    <h2 style="color:#e9bd59">🔔 New Lead Alert</h2>
+    <h3>${newLeads.length} new ${newLeads.length===1?'lead':'leads'} need attention</h3>
+    <p>You have new plumbing inquiries waiting in your inbox.</p>
+    <button onclick="showPage('leads')">Review New Leads</button>
+   </div>`;
+ }else{
+  alertCard=`
+   <div class="card">
+    <h3>All caught up!</h3>
+    <p class="muted">No new leads waiting for review.</p>
+   </div>`;
+ }
+
+ app.innerHTML=`
+  <h2>Business Overview</h2>
+  ${alertCard}
+  <div class="card">
+   <h3>${safe(currentBusiness.business_name)}</h3>
+   <p class="muted">${safe(currentBusiness.service_area||'')}</p>
+  </div>
+  <div class="card"><h2>${leads.length}</h2>Total Leads</div>
+  <div class="card"><h2>${leads.filter(l=>l.status==='booked').length}</h2>Booked Jobs</div>
+  <div class="card"><h2>${newLeads.length}</h2>New Inquiries</div>
+  <button onclick="showPage('leads')">Open Lead Inbox</button>
+  <button class="secondary" onclick="refreshDashboard()">Refresh Dashboard</button>
+ `;
+}
+
+async function refreshDashboard(){
+ await loadLeads();
+ renderOverview();
+ message('Dashboard refreshed.');
+}
+ app=document.getElementById('app');if(!currentBusiness){app.innerHTML='<h2>Owner Account</h2><div class="card">Log in or create an owner account to set up your business.</div>';return}
  app.innerHTML=`<h2>Business Overview</h2><div class="card"><h3>${safe(currentBusiness.business_name)}</h3><p class="muted">${safe(currentBusiness.service_area||'')}</p></div><div class="card"><h2>${leads.length}</h2>Total Leads</div><div class="card"><h2>${leads.filter(l=>l.status==='booked').length}</h2>Booked Jobs</div><div class="card"><h2>${leads.filter(l=>l.status==='new').length}</h2>New Inquiries</div><button onclick="showPage('leads')">Open Lead Inbox</button>`
 }
 async function renderLeads(){
