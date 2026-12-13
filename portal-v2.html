@@ -55,7 +55,17 @@ if(page==='account'){
  </div>`;
  return;
 }
- if(page==='overview'){
+ if(page==='businessSetup'){
+ app.innerHTML=`
+ <h2>Set Up Your Business</h2>
+ <div class="card">
+ <input id="businessName" placeholder="Business name">
+ <input id="serviceArea" placeholder="City or ZIP code">
+ <button onclick="createBusiness()">Save Business Profile</button>
+ </div>`;
+ return;
+}
+if(page==='overview'){
  app.innerHTML=`
  <h2>Business Overview</h2>
  <div class="card"><h2>${leads.length}</h2> Total Leads</div>
