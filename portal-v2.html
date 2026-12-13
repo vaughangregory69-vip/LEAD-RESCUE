@@ -108,6 +108,24 @@ function safe(value){
  }[c]));
 }
 
+async function registerOwner(email,password){
+ const {data,error}=await db.auth.signUp({
+  email:email,
+  password:password
+ });
+ if(error){alert(error.message);return;}
+ alert('Registration submitted. Check your email if confirmation is required.');
+}
+
+async function loginOwner(email,password){
+ const {data,error}=await db.auth.signInWithPassword({
+  email:email,
+  password:password
+ });
+ if(error){alert(error.message);return;}
+ alert('Welcome back!');
+ show('overview');
+}
 show('overview');
 </script>
 </body>
