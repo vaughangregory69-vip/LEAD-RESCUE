@@ -34,7 +34,10 @@ input,select{width:100%;padding:13px;margin:7px 0;background:#0c1119;color:white
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>let leads=JSON.parse(localStorage.getItem('lr2')||'[]');
-
+const db = window.supabase.createClient(
+'https://zmwrufjmzhhbidoahixl.supabase.co',
+'sb_publishable__Aqj_tn-GlsNfeKW294kYw_hRTHoMvs'
+);
 function save(){
  localStorage.setItem('lr2',JSON.stringify(leads));
 }
