@@ -86,7 +86,6 @@ async function renderLeads(){
  const app=document.getElementById('app');if(!leads.length){app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';return}
  let out='<h2>Lead Inbox</h2>';leads.forEach(l=>{const c=l.customer||{};out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>${safe(c.phone||'No phone provided')}</p><p>Urgency: ${safe(l.urgency)}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="changeStatus('${safe(l.id)}')">Update Status</button></div>`});app.innerHTML=out
 }
- 
 async function addLead(){
  if(!currentBusiness){
   message('Log in and set up your business first.');
