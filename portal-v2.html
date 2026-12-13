@@ -126,35 +126,6 @@ async function refreshDashboard(){
  renderOverview();
  message('Dashboard refreshed.');
 }
- 
-function renderOverview(){
- const app=document.getElementById('app');
- if(!currentBusiness){
-  app.innerHTML='<h2>Owner Account</h2><div class="card">Log in or create an owner account to set up your business.</div>';
-  return;
- }
- const newLeads=leads.filter(l=>l.status==='new');
- const alertCard=newLeads.length
-  ? `<div class="card" style="border:2px solid #e9bd59"><h2>🔔 New Lead Alert</h2><h3>${newLeads.length} new leads need attention</h3><button onclick="showPage('leads')">Review New Leads</button></div>`
-  : '<div class="card"><h3>All caught up!</h3><p>No new leads waiting for review.</p></div>';
-
- app.innerHTML=`
-  <h2>Business Overview</h2>
-  ${alertCard}
-  <div class="card"><h3>${safe(currentBusiness.business_name)}</h3><p>${safe(currentBusiness.service_area||'')}</p></div>
-  <div class="card"><h2>${leads.length}</h2>Total Leads</div>
-  <div class="card"><h2>${leads.filter(l=>l.status==='booked').length}</h2>Booked Jobs</div>
-  <div class="card"><h2>${newLeads.length}</h2>New Inquiries</div>
-  <button onclick="showPage('leads')">Open Lead Inbox</button>
-  <button class="secondary" onclick="refreshDashboard()">Refresh Dashboard</button>
- `;
-}
-
-async function refreshDashboard(){
- await loadLeads();
- renderOverview();
- message('Dashboard refreshed.');
-}
 
 async function renderLeads(){
  if(!currentBusiness){
