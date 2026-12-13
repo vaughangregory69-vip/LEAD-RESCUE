@@ -1,4 +1,4 @@
-8px<!DOCTYPE html>
+⁷8px<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -98,19 +98,70 @@ if(page==='overview'){
  <option>Today</option>
  <option>Emergency</option>
  </select>
- <button onclick="addLead()">Save Lead</button>
- </div>`;
- }
-}
+ <button onclick="async function addLead(){
+  const name=document.getElementById('name').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const need=document.getElementById('need').value.trim();
+  const urgency=document.getElementById('urgency').value.toLowerCase();
 
-function addLead(){
- const name=document.getElementById('name').value.trim();
- const phone=document.getElementById('phone').value.trim();
- const need=document.getElementById('need').value.trim();
- if(!name||!phone||!need){alert('Complete all three fields.');return;}
- leads.push({name,phone,need,status:'New'});
- save();
- show('leads');
+  if(!name||!phone||!need){
+    alert('Complete all three fields.');
+    return;
+  }
+
+  const {data:{user},error:userError}=await db.auth.getUser();
+
+  if(userError||!user){
+    alert('Please log in first.');
+    return;
+  }
+
+  const {data:business,error:businessError}=await db
+    .from('businesses')
+    .select('id')
+    .eq('owner_id',user.id)
+    .limit(1)
+    .maybeSingle();
+
+  if(businessError||!business){
+    alert('Business profile not found. Please save your business profile first.');
+    return;
+  }
+
+  const {data:customer,error:customerError}=await db
+    .from('customers')
+    .insert({
+      business_id:business.id,
+      display_name:name,
+      phone:phone
+    })
+    .select('id')
+    .single();
+
+  if(customerError){
+    alert('Customer save failed: '+customerError.message);
+    return;
+  }
+
+  const {error:leadError}=await db
+    .from('leads')
+    .insert({
+      business_id:business.id,
+      customer_id:customer.id,
+      service_type:need,
+      urgency:urgency,
+      source:'manual'
+    });
+
+  if(leadError){
+    alert('Lead save failed: '+leadError.message);
+    return;
+  }
+
+  leads.push({name,phone,need,status:'New'});
+  save();
+  alert('Lead saved to your database!');
+  show('leads');
 }
 
 function changeStatus(i){
