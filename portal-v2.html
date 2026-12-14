@@ -161,12 +161,15 @@ async function renderLeads(){
  app.innerHTML=out;
 }
 
+
 function viewLead(id){
  const l=leads.find(x=>x.id===id);
  if(!l)return;
 
  const c=l.customer||{};
  const app=document.getElementById('app');
+ const d=l.scheduled_for?new Date(l.scheduled_for):null;
+ const appointmentValue=d?new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';
 
  app.innerHTML=`
   <h2>Customer Details</h2>
@@ -178,10 +181,15 @@ function viewLead(id){
    <p>Plumbing Problem: ${safe(l.service_type||l.description||'Not provided')}</p>
    <p>Urgency: ${safe(l.urgency)}</p>
    <p>Status: <span class="status">${safe(l.status)}</span></p>
+   <p>Current Appointment: ${d?safe(d.toLocaleString()):'Not scheduled'}</p>
+   <label>Appointment Date and Time</label>
+   <input id="appointmentDateTime" type="datetime-local" value="${appointmentValue}">
+   <button onclick="saveAppointment('${safe(l.id)}')">Save Appointment</button>
    <button onclick="changeStatus('${safe(l.id)}')">Update Status</button>
    <button class="secondary" onclick="renderLeads()">Back to Lead Inbox</button>
   </div>`;
 }
+
 
 async function addLead(){
  if(!currentBusiness){
