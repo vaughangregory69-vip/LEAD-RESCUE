@@ -332,7 +332,7 @@ async function changeStatus(id,nextStatus,returnPage)
  if(!choices.includes(next)){
   message('Invalid status.');
   return;
- }
+ }showPage('overview');
 
  const {error}=await db.from('leads')
   .update({status:next})
