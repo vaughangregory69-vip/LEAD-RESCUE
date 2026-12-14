@@ -83,7 +83,7 @@ async function loadLeads(){
  leads=rows.map(l=>({...l,customer:map[l.customer_id]||null}))
 }
 
-function renderOverview(){
+ function renderOverview(){
  const app=document.getElementById('app');
  if(!currentBusiness){
   app.innerHTML='<h2>Owner Account</h2><div class="card">Log in or create an owner account to set up your business.</div>';
