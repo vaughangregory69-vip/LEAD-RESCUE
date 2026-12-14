@@ -327,7 +327,7 @@ async function changeStatus(id,nextStatus,returnPage)
  const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'];
  const lead=leads.find(x=>x.id===id);
  if(!lead)return;
-
+}showPage('overview');
  const next=nextStatus||choices[(choices.indexOf(lead.status)+1)%choices.length];
  if(!choices.includes(next)){
   message('Invalid status.');
