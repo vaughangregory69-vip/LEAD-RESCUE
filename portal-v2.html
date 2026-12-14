@@ -128,7 +128,10 @@ function showPage(p){
   </div>`;
   return;
  }
-
+ if(p==='customers'){
+  renderCustomers();
+  return;
+}
  if(p==='leads'){
   renderLeads();
   return;
@@ -461,7 +464,96 @@ async function renderLeads(){
 
  app.innerHTML=out;
 }
+async function renderCustomers(){
+ if(!currentBusiness){
+  showPage('account');
+  message('Please log in first.');
+  return;
+ }
 
+ await loadLeads();
+
+ const app=document.getElementById('app');
+ const groups={};
+
+ leads.forEach(l=>{
+  const c=l.customer;
+  if(!c||!c.id)return;
+
+  if(!groups[c.id]){
+   groups[c.id]={
+    customer:c,
+    leads:[]
+   };
+  }
+
+  groups[c.id].leads.push(l);
+ });
+
+ const customers=Object.values(groups).sort((a,b)=>{
+  const dateA=new Date(a.leads[0].created_at||0);
+  const dateB=new Date(b.leads[0].created_at||0);
+  return dateB-dateA;
+ });
+
+ let out=`
+  <h2>Customer Management</h2>
+  <div class="card">
+   <label>Search Customers</label>
+   <input id="customerSearch"
+    placeholder="Search name, phone, email, or address"
+    oninput="filterCustomers()">
+   <p class="muted">${customers.length} customers found</p>
+  </div>
+ `;
+
+ if(!customers.length){
+  out+='<div class="card">No customers found yet. Customers will appear here when you add leads.</div>';
+ }else{
+  customers.forEach(group=>{
+   const c=group.customer;
+   const customerLeads=group.leads.sort((a,b)=>
+    new Date(b.created_at||0)-new Date(a.created_at||0)
+   );
+   const latest=customerLeads[0];
+
+   const search=[
+    c.display_name,
+    c.phone,
+    c.email,
+    c.service_address
+   ].join(' ').toLowerCase();
+
+   out+=`
+    <div class="card customer-card"
+     data-search="${safe(search)}">
+     <h3>${safe(c.display_name||'Customer')}</h3>
+     <p><strong>Phone:</strong> ${safe(c.phone||'Not provided')}</p>
+     <p><strong>Email:</strong> ${safe(c.email||'Not provided')}</p>
+     <p><strong>Address:</strong> ${safe(c.service_address||'Not provided')}</p>
+     <p><strong>Total Leads:</strong> ${customerLeads.length}</p>
+     <p><strong>Latest Service:</strong> ${safe(latest.service_type||latest.description||'Not provided')}</p>
+     <p><strong>Latest Status:</strong> <span class="status">${safe(latest.status)}</span></p>
+     <button onclick="viewLead('${safe(latest.id)}')">Open Latest Lead</button>
+    </div>
+   `;
+  });
+ }
+
+ app.innerHTML=out;
+}
+
+function filterCustomers(){
+ const input=document.getElementById('customerSearch');
+ if(!input)return;
+
+ const query=input.value.toLowerCase().trim();
+
+ document.querySelectorAll('.customer-card').forEach(card=>{
+  const match=(card.dataset.search||'').includes(query);
+  card.style.display=match?'block':'none';
+ });
+}
 function viewLead(id){
  const l=leads.find(x=>x.id===id);
 
