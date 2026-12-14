@@ -136,6 +136,41 @@ async function refreshDashboard(){
 
 
 
+async function renderCalendar(){
+ if(!currentBusiness){
+  showPage('account');
+  message('Please log in first.');
+  return;
+ }
+
+ await loadLeads();
+ const app=document.getElementById('app');
+ const appointments=leads
+  .filter(l=>l.scheduled_for)
+  .sort((a,b)=>new Date(a.scheduled_for)-new Date(b.scheduled_for));
+
+ let out='<h2>Appointment Calendar</h2>';
+
+ if(!appointments.length){
+  out+='<div class="card">No appointments scheduled yet.</div>';
+ }else{
+  appointments.forEach(l=>{
+   const c=l.customer||{};
+   const date=new Date(l.scheduled_for);
+   out+=`<div class="card">
+    <h3>${safe(c.display_name||'Customer')}</h3>
+    <p><strong>Date:</strong> ${safe(date.toLocaleDateString())}</p>
+    <p><strong>Time:</strong> ${safe(date.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</p>
+    <p><strong>Address:</strong> ${safe(c.service_address||'Not provided')}</p>
+    <p><strong>Job:</strong> ${safe(l.service_type||'Plumbing service')}</p>
+    <p><strong>Status:</strong> ${safe(l.status)}</p>
+    <button onclick="viewLead('${safe(l.id)}')">Open Customer</button>
+   </div>`;
+  });
+ }
+ app.innerHTML=out;
+}
+
 async function renderLeads(){
  if(!currentBusiness){
   showPage('account');
