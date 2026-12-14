@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+7<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -352,16 +352,17 @@ service_address:address||null
 
  message('Lead saved! Owner email notification sent.');
 }
-async function changeStatus(id,nextStatus,returnPage)
+async function changeStatus(id,nextStatus,returnPage){
  const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'];
  const lead=leads.find(x=>x.id===id);
  if(!lead)return;
-}showPage('overview');
+
  const next=nextStatus||choices[(choices.indexOf(lead.status)+1)%choices.length];
  if(!choices.includes(next)){
   message('Invalid status.');
   return;
- }showPage('overview');
+ }
+
  const {error}=await db.from('leads')
   .update({status:next})
   .eq('id',id)
@@ -379,6 +380,9 @@ async function changeStatus(id,nextStatus,returnPage)
  else await renderLeads();
 
  message('Lead status updated to '+next+'.');
-}showPage('overview');</script>
+}
+
+showPage('overview');
+</script>
 </body>
 </html>
