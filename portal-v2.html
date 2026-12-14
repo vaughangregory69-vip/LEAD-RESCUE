@@ -332,7 +332,6 @@ async function changeStatus(id,nextStatus,returnPage)
   message('Invalid status.');
   return;
  }showPage('overview');
-
  const {error}=await db.from('leads')
   .update({status:next})
   .eq('id',id)
