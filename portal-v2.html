@@ -190,6 +190,29 @@ function viewLead(id){
   </div>`;
 }
 
+async function saveAppointment(id){
+ const value=document.getElementById('appointmentDateTime').value;
+
+ if(!value){
+  message('Choose an appointment date and time.');
+  return;
+ }
+
+ const {error}=await db.from('leads')
+  .update({scheduled_for:new Date(value).toISOString()})
+  .eq('id',id)
+  .eq('business_id',currentBusiness.id);
+
+ if(error){
+  message('Appointment save failed: '+error.message);
+  return;
+ }
+
+ await loadLeads();
+ viewLead(id);
+ message('Appointment saved successfully.');
+}
+
 
 async function addLead(){
  if(!currentBusiness){
