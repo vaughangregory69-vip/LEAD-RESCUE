@@ -1,10 +1,10 @@
-⁸7px⁶<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lead Rescue V2</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<scriptnn src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1119;color:#f4f6fa;font-family:Arial,sans-serif;padding:20px;max-width:900px;margin-inline:auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{color:#e9bd59;margin:12px 0}
@@ -323,7 +323,7 @@ service_address:address||null
  message('Lead saved! Owner email notification sent.');
 }
 
-async function changeStatus(id,nextStatus,returnPage){
+async function changeStatus(id,nextStatus,returnPage)
  const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'];
  const lead=leads.find(x=>x.id===id);
  if(!lead)return;
@@ -351,4 +351,3 @@ async function changeStatus(id,nextStatus,returnPage){
  else await renderLeads();
 
  message('Lead status updated to '+next+'.');
-}
