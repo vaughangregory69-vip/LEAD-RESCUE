@@ -481,20 +481,16 @@ async function renderCustomers(){
   if(!c||!c.id)return;
 
   if(!groups[c.id]){
-   groups[c.id]={
-    customer:c,
-    leads:[]
-   };
+   groups[c.id]={customer:c,leads:[]};
   }
 
   groups[c.id].leads.push(l);
  });
 
- const customers=Object.values(groups).sort((a,b)=>{
-  const dateA=new Date(a.leads[0].created_at||0);
-  const dateB=new Date(b.leads[0].created_at||0);
-  return dateB-dateA;
- });
+ const customers=Object.values(groups).sort((a,b)=>
+  new Date(b.leads[0].created_at||0)-
+  new Date(a.leads[0].created_at||0)
+ );
 
  let out=`
   <h2>Customer Management</h2>
@@ -508,7 +504,7 @@ async function renderCustomers(){
  `;
 
  if(!customers.length){
-  out+='<div class="card">No customers found yet. Customers will appear here when you add leads.</div>';
+  out+='<div class="card">No customers found yet. Add your first lead.</div>';
  }else{
   customers.forEach(group=>{
    const c=group.customer;
@@ -518,10 +514,7 @@ async function renderCustomers(){
    const latest=customerLeads[0];
 
    const search=[
-    c.display_name,
-    c.phone,
-    c.email,
-    c.service_address
+    c.display_name,c.phone,c.email,c.service_address
    ].join(' ').toLowerCase();
 
    out+=`
@@ -533,8 +526,11 @@ async function renderCustomers(){
      <p><strong>Address:</strong> ${safe(c.service_address||'Not provided')}</p>
      <p><strong>Total Leads:</strong> ${customerLeads.length}</p>
      <p><strong>Latest Service:</strong> ${safe(latest.service_type||latest.description||'Not provided')}</p>
-     <p><strong>Latest Status:</strong> <span class="status">${safe(latest.status)}</span></p>
-     <button onclick="viewLead('${safe(latest.id)}')">Open Latest Lead</button>
+     <p><strong>Latest Status:</strong>
+      <span class="status">${safe(latest.status)}</span>
+     </p>
+     <button onclick="viewCustomer('${safe(c.id)}')">Open Customer Profile</button>
+     <button class="secondary" onclick="viewLead('${safe(latest.id)}')">Open Latest Lead</button>
     </div>
    `;
   });
@@ -544,6 +540,112 @@ async function renderCustomers(){
 }
 
 function filterCustomers(){
+ const input=document.getElementById('customerSearch');
+ if(!input)return;
+
+ const query=input.value.toLowerCase().trim();
+
+ document.querySelectorAll('.customer-card').forEach(card=>{
+  card.style.display=
+   (card.dataset.search||'').includes(query)?'block':'none';
+ });
+}
+
+function viewCustomer(id){
+ const lead=leads.find(l=>
+  l.customer&&l.customer.id===id
+ );
+
+ if(!lead){
+  message('Customer could not be found.');
+  return;
+ }
+
+ const c=lead.customer;
+ const history=leads.filter(l=>l.customer_id===id)
+  .sort((a,b)=>
+   new Date(b.created_at||0)-new Date(a.created_at||0)
+  );
+
+ let historyHtml='';
+
+ history.forEach(l=>{
+  const date=l.created_at
+   ?new Date(l.created_at).toLocaleDateString()
+   :'Date unavailable';
+
+  historyHtml+=`
+   <div class="card">
+    <h3>${safe(l.service_type||l.description||'Plumbing service')}</h3>
+    <p><strong>Date:</strong> ${safe(date)}</p>
+    <p><strong>Urgency:</strong> ${safe(l.urgency||'Not specified')}</p>
+    <p><strong>Status:</strong>
+     <span class="status">${safe(l.status)}</span>
+    </p>
+    <button class="secondary"
+     onclick="viewLead('${safe(l.id)}')">Open Job</button>
+   </div>
+  `;
+ });
+
+ document.getElementById('app').innerHTML=`
+  <h2>Customer Profile</h2>
+
+  <div class="card">
+   <h3>Edit Customer Information</h3>
+
+   <label>Customer Name</label>
+   <input id="profileName" value="${safe(c.display_name||'')}">
+
+   <label>Phone Number</label>
+   <input id="profilePhone" type="tel" value="${safe(c.phone||'')}">
+
+   <label>Email Address</label>
+   <input id="profileEmail" type="email" value="${safe(c.email||'')}">
+
+   <label>Service Address</label>
+   <input id="profileAddress" value="${safe(c.service_address||'')}">
+
+   <button onclick="saveCustomer('${safe(id)}')">Save Customer Changes</button>
+   <button class="secondary" onclick="renderCustomers()">Back to Customers</button>
+  </div>
+
+  <h2>Service History (${history.length} jobs)</h2>
+  ${historyHtml||'<div class="card">No service history found.</div>'}
+ `;
+}
+
+async function saveCustomer(id){
+ const name=document.getElementById('profileName').value.trim();
+ const phone=document.getElementById('profilePhone').value.trim();
+ const email=document.getElementById('profileEmail').value.trim();
+ const address=document.getElementById('profileAddress').value.trim();
+
+ if(!name){
+  message('Customer name is required.');
+  return;
+ }
+
+ const {error}=await db.from('customers')
+  .update({
+   display_name:name,
+   phone:phone||null,
+   email:email||null,
+   service_address:address||null
+  })
+  .eq('id',id)
+  .eq('business_id',currentBusiness.id);
+
+ if(error){
+  message('Customer update failed: '+error.message);
+  return;
+ }
+
+ await loadLeads();
+ viewCustomer(id);
+ message('Customer information updated successfully.');
+}
+
  const input=document.getElementById('customerSearch');
  if(!input)return;
 
