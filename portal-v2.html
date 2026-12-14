@@ -74,7 +74,7 @@ async function loadLeads(){
  const {data,error}=await db.from('leads').select('id,business_id,customer_id,source,service_type,description,urgency,status,created_at').eq('business_id',currentBusiness.id).order('created_at',{ascending:false});
  if(error){message('Could not load leads: '+error.message);return}
  const rows=data||[],ids=[...new Set(rows.map(x=>x.customer_id).filter(Boolean))];let map={};
- if(ids.length){const {data:cs,error:ce}=await db.from('customers').select('id,display_name,phone,email').in('id',ids);if(ce)message('Lead list loaded, but customer details failed: '+ce.message);(cs||[]).forEach(c=>map[c.id]=c)}
+ if(ids.length){const {data:cs,error:ce}=await db.from('customers')..select('id,display_name,phone,email,service_address').in('id',ids);if(ce)message('Lead list loaded, but customer details failed: '+ce.message);(cs||[]).forEach(c=>map[c.id]=c)}
  leads=rows.map(l=>({...l,customer:map[l.customer_id]||null}))
 }
 
