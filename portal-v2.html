@@ -136,7 +136,10 @@ async function renderLeads(){
   message('Log in and set up your business first.');
   return;
  }
- async function addLead()await loadLeads();
+ showPage('account');
+  message('Log in and set up your business first.');
+  return;
+ }
  const app=document.getElementById('app');
  if(!leads.length){
   app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';
