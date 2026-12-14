@@ -166,9 +166,11 @@ const address=document.getElementById('serviceAddress').value.trim();
  const {data:customer,error:ce}=await db
   .from('customers')
   .insert({
-   business_id:currentBusiness.id,
-   display_name:name,
-   phone:phone||null
+  business_id:currentBusiness.id,
+display_name:name,
+phone:phone||null,
+email:email||null,
+service_address:address||null
   })
   .select('id')
   .single();
