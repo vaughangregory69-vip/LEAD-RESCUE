@@ -4,7 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lead Rescue V2</title>
-<scriptnn src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+async function changeStatus(id,nextStatus,returnPage)
+ const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'];
+ const lead=leads.find(x=>x.id===id);
+ if(!lead)return;
+}showPage('overview');
+ const next=nextStatus||choices[(choices.indexOf(lead.status)+1)%choices.length];
+ if(!choices.includes(next)){
+  message('Invalid status.');
+  return;
+ }showPage('overview');
+
+ const {error}=await db.from('leads')
+  .update({status:next})
+  .eq('id',id)
+  .eq('business_id',currentBusiness.id);
+
+ if(error){
+  message('Status update failed: '+error.message);
+  return;
+ }
+
+ await loadLeads();
+
+ if(returnPage==='calendar') await renderCalendar();
+ else if(returnPage==='overview') renderOverview();
+ else await renderLeads();
+
+ message('Lead status updated to '+next+'.');
+}showPage('overview');</script>
+</body>
+</html><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1119;color:#f4f6fa;font-family:Arial,sans-serif;padding:20px;max-width:900px;margin-inline:auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{color:#e9bd59;margin:12px 0}
