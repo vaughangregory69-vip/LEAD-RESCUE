@@ -130,117 +130,59 @@ async function refreshDashboard(){
 
 
 
+
 async function renderLeads(){
  if(!currentBusiness){
   showPage('account');
   message('Log in and set up your business first.');
   return;
  }
- showPage('account');
-  message('Log in and set up your business first.');
-  return;
- }
+
+ await loadLeads();
  const app=document.getElementById('app');
+
  if(!leads.length){
   app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';
   return;
  }
+
  let out='<h2>Lead Inbox</h2>';
+
  leads.forEach(l=>{
   const c=l.customer||{};
-  out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="viewLead('${safe(l.id)}')">Open Lead</button></div>`;
+  out+=`<div class="card">
+   <h3>${safe(c.display_name||'Customer')}</h3>
+   <p>${safe(l.service_type||l.description||'Plumbing request')}</p>
+   <p>Status: <span class="status">${safe(l.status)}</span></p>
+   <button onclick="viewLead('${safe(l.id)}')">Open Lead</button>
+  </div>`;
  });
+
  app.innerHTML=out;
 }
 
 function viewLead(id){
  const l=leads.find(x=>x.id===id);
  if(!l)return;
+
  const c=l.customer||{};
  const app=document.getElementById('app');
+
  app.innerHTML=`
- <h2>Customer Details</h2>
- <div class="card">
- <h3>${safe(c.display_name||'Customer')}</h3>
- <p>Phone: ${safe(c.phone||'Not provided')}</p>
- <p>Email: ${safe(c.email||'Not provided')}</p>
- <p>Service Address: ${safe(c.service_address||'Not provided')}</p>
- <p>Plumbing Problem: ${safe(l.service_type||l.description||'Not provided')}</p>
- <p>Urgency: ${safe(l.urgency)}</p>
- <p>Status: <span class="status">${safe(l.status)}</span></p>
- <button onclick="changeStatus('${safe(l.id)}')">Update Status</button>
- <button class="secondary" onclick="renderLeads()">Back to Lead Inbox</button>
- </div>`;
+  <h2>Customer Details</h2>
+  <div class="card">
+   <h3>${safe(c.display_name||'Customer')}</h3>
+   <p>Phone: ${safe(c.phone||'Not provided')}</p>
+   <p>Email: ${safe(c.email||'Not provided')}</p>
+   <p>Service Address: ${safe(c.service_address||'Not provided')}</p>
+   <p>Plumbing Problem: ${safe(l.service_type||l.description||'Not provided')}</p>
+   <p>Urgency: ${safe(l.urgency)}</p>
+   <p>Status: <span class="status">${safe(l.status)}</span></p>
+   <button onclick="changeStatus('${safe(l.id)}')">Update Status</button>
+   <button class="secondary" onclick="renderLeads()">Back to Lead Inbox</button>
+  </div>`;
 }
 
- await loadLeads();
- const app=document.getElementById('app');
- if(!leads.length){
-  app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';
-  return;
- }
- let out='<h2>Lead Inbox</h2>';
- leads.forEach(l=>{
-  const c=l.customer||{};
-  out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="viewLead('${safe(l.id)}')">Open Lead</button></div>`;
- });
- app.innerHTML=out;
-}
-
-function viewLead(id){
- const l=leads.find(x=>x.id===id);
- if(!l)return;
- const c=l.customer||{};
- const app=document.getElementById('app');
- app.innerHTML=`
- <h2>Customer Details</h2>
- <div class="card">
- <h3>${safe(c.display_name||'Customer')}</h3>
- <p>Phone: ${safe(c.phone||'Not provided')}</p>
- <p>Email: ${safe(c.email||'Not provided')}</p>
- <p>Service Address: ${safe(c.service_address||'Not provided')}</p>
- <p>Plumbing Problem: ${safe(l.service_type||l.description||'Not provided')}</p>
- <p>Urgency: ${safe(l.urgency)}</p>
- <p>Status: <span class="status">${safe(l.status)}</span></p>
- <button onclick="changeStatus('${safe(l.id)}')">Update Status</button>
- <button class="secondary" onclick="renderLeads()">Back to Lead Inbox</button>
- </div>`;
-}
-
- const l=leads.find(x=>x.id===id);
- if(!l)return;
- const c=l.customer||{};
- const app=document.getElementById('app');
- app.innerHTML=`
- <h2>Customer Details</h2>
- <div class="card">
- <h3>${safe(c.display_name||'Customer')}</h3>
- <p>Phone: ${safe(c.phone||'Not provided')}</p>
- <p>Email: ${safe(c.email||'Not provided')}</p>
- <p>Service Address: ${safe(c.service_address||'Not provided')}</p>
- <p>Plumbing Problem: ${safe(l.service_type||l.description||'Not provided')}</p>
- <p>Urgency: ${safe(l.urgency)}</p>
- <p>Status: <span class="status">${safe(l.status)}</span></p>
- <button onclick="changeStatus('${safe(l.id)}')">Update Status</button>
- <button class="secondary" onclick="renderLeads()">Back to Lead Inbox</button>
- </div>`;
-}
-
- }
- await loadLeads();
- const app=document.getElementById('app');
- if(!leads.length){
-  app.innerHTML='<h2>Lead Inbox</h2><div class="card">No leads yet. Add your first lead.</div>';
-  return;
- }
- let out='<h2>Lead Inbox</h2>';
- leads.forEach(l=>{
-  const c=l.customer||{};
-  out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>${safe(c.phone||'No phone provided')}</p><p>Email: ${safe(c.email||'Not provided')}</p>
-<p>Address: ${safe(c.service_address||'Not provided')}</p><p>Urgency: ${safe(l.urgency)}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="changeStatus('${safe(l.id)}')">Update Status</button></div>`;
- });
- app.innerHTML=out;
-}
 async function addLead(){
  if(!currentBusiness){
   message('Log in and set up your business first.');
