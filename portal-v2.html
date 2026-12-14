@@ -127,17 +127,70 @@ async function refreshDashboard(){
  renderOverview();
  message('Dashboard refreshed.');
 }
-
-
-
-
-
 async function renderCalendar(){
  if(!currentBusiness){
   showPage('account');
   message('Please log in first.');
   return;
  }
+
+ await loadLeads();
+ const app=document.getElementById('app');
+ const appointments=leads.filter(l=>l.scheduled_for)
+  .sort((a,b)=>new Date(a.scheduled_for)-new Date(b.scheduled_for));
+
+ let out='<h2>Appointment Calendar</h2>';
+
+ if(!appointments.length){
+  out+='<div class="card">No appointments scheduled yet.</div>';
+ }else{
+  appointments.forEach(l=>{
+   const c=l.customer||{},date=new Date(l.scheduled_for);
+   out+=`<div class="card">
+    <h3>${safe(c.display_name||'Customer')}</h3>
+    <p><strong>Date:</strong> ${safe(date.toLocaleDateString())}</p>
+    <p><strong>Time:</strong> ${safe(date.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</p>
+    <p><strong>Address:</strong> ${safe(c.service_address||'Not provided')}</p>
+    <p><strong>Job:</strong> ${safe(l.service_type||'Plumbing service')}</p>
+    <p><strong>Status:</strong> ${safe(l.status)}</p>
+    <button onclick="changeStatus('${safe(l.id)}','booked','calendar')">Mark Booked</button>
+    <button onclick="changeStatus('${safe(l.id)}','completed','calendar')">Mark Completed</button>
+    <button class="secondary" onclick="changeStatus('${safe(l.id)}','lost','calendar')">Cancel / Mark Lost</button>
+    <button class="secondary" onclick="viewLead('${safe(l.id)}')">Open Customer</button>
+   </div>`;
+  });
+ }
+ app.innerHTML=out;
+}
+
+ await loadLeads();
+ const app=document.getElementById('app');
+ const appointments=leads.filter(l=>l.scheduled_for)
+  .sort((a,b)=>new Date(a.scheduled_for)-new Date(b.scheduled_for));
+
+ let out='<h2>Appointment Calendar</h2>';
+
+ if(!appointments.length){
+  out+='<div class="card">No appointments scheduled yet.</div>';
+ }else{
+  appointments.forEach(l=>{
+   const c=l.customer||{},date=new Date(l.scheduled_for);
+   out+=`<div class="card">
+    <h3>${safe(c.display_name||'Customer')}</h3>
+    <p><strong>Date:</strong> ${safe(date.toLocaleDateString())}</p>
+    <p><strong>Time:</strong> ${safe(date.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</p>
+    <p><strong>Address:</strong> ${safe(c.service_address||'Not provided')}</p>
+    <p><strong>Job:</strong> ${safe(l.service_type||'Plumbing service')}</p>
+    <p><strong>Status:</strong> ${safe(l.status)}</p>
+    <button onclick="changeStatus('${safe(l.id)}','booked','calendar')">Mark Booked</button>
+    <button onclick="changeStatus('${safe(l.id)}','completed','calendar')">Mark Completed</button>
+    <button class="secondary" onclick="changeStatus('${safe(l.id)}','lost','calendar')">Cancel / Mark Lost</button>
+    <button class="secondary" onclick="viewLead('${safe(l.id)}')">Open Customer</button>
+   </div>`;
+  });
+ }
+ app.innerHTML=out;
+}
 
  await loadLeads();
  const app=document.getElementById('app');
@@ -323,17 +376,21 @@ service_address:address||null
  message('Lead saved! Owner email notification sent.');
 }
 
-async function changeStatus(id){
+async function changeStatus(id,nextStatus,returnPage){
  const choices=['new','needs_review','contacted','booked','completed','lost','do_not_contact'];
  const lead=leads.find(x=>x.id===id);
  if(!lead)return;
- const current=choices.indexOf(lead.status);
- const next=choices[(current+1)%choices.length];
+
+ const next=nextStatus||choices[(choices.indexOf(lead.status)+1)%choices.length];
+ if(!choices.includes(next)){
+  message('Invalid status.');
+  return;
+ }
 
  const {error}=await db.from('leads')
- .update({status:next})
- .eq('id',id)
- .eq('business_id',currentBusiness.id);
+  .update({status:next})
+  .eq('id',id)
+  .eq('business_id',currentBusiness.id);
 
  if(error){
   message('Status update failed: '+error.message);
@@ -341,11 +398,10 @@ async function changeStatus(id){
  }
 
  await loadLeads();
- renderLeads();
+
+ if(returnPage==='calendar') await renderCalendar();
+ else if(returnPage==='overview') renderOverview();
+ else await renderLeads();
+
  message('Lead status updated to '+next+'.');
 }
-db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){currentUser=null;currentBusiness=null;leads=[]}});
-(async function init(){const {data,error}=await db.auth.getSession();if(error){showPage('account');message('Could not check your login: '+error.message);return}if(data.session){currentUser=data.session.user;await loadBusiness()}else showPage('account')})();
-</script>
-</body>
-</html>
