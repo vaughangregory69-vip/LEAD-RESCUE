@@ -142,7 +142,7 @@ async function renderLeads(){
  let out='<h2>Lead Inbox</h2>';
  leads.forEach(l=>{
   const c=l.customer||{};
-  out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>${safe(c.phone||'No phone provided')}</p><p><p>Email: ${safe(c.email||'Not provided')}</p>
+  out+=`<div class="card"><h3>${safe(c.display_name||'Customer')}</h3><p>${safe(l.service_type||l.description||'Plumbing request')}</p><p>${safe(c.phone||'No phone provided')}</p><p>Email: ${safe(c.email||'Not provided')}</p>
 <p>Address: ${safe(c.service_address||'Not provided')}</p>Urgency: ${safe(l.urgency)}</p><p>Status: <span class="status">${safe(l.status)}</span></p><button onclick="changeStatus('${safe(l.id)}')">Update Status</button></div>`;
  });
  app.innerHTML=out;
