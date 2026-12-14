@@ -38,7 +38,9 @@ function showPage(p){
  if(p==='account'){app.innerHTML=`<h2>Owner Account</h2><div class="card"><label>Email address</label><input id="ownerEmail" type="email" placeholder="Email address"><label>Password</label><input id="ownerPassword" type="password" placeholder="Password"><button onclick="registerOwner()">Create Account</button><button onclick="loginOwner()">Log In</button><button class="secondary" onclick="logoutOwner()">Log Out</button></div>`;return}
  if(p==='businessSetup'){app.innerHTML=`<h2>Set Up Your Business</h2><div class="card"><label>Business name</label><input id="businessName" placeholder="Business name"><label>City or ZIP code</label><input id="serviceArea" value="Omaha, Nebraska"><button onclick="createBusiness()">Save Business Profile</button></div>`;return}
  if(p==='add'){app.innerHTML=`<h2>Add New Lead</h2><div class="card"><label>Customer name</label><input id="customerName" placeholder="Customer name"><label>Phone number</label><input id="customerPhone" type="tel" placeholder="Phone number"><label>Customer Email</label><input id="customerEmail" type="email" placeholder="Email address"><label>Service Address</label><input id="serviceAddress" placeholder="Street address"><label>Plumbing problem</label><input id="serviceType" placeholder="Example: leaking pipe"><label>Urgency</label><select id="urgency"><option value="routine">Routine</option><option value="today">Today</option><option value="emergency">Emergency</option></select><button onclick="addLead()">Save Lead</button></div>`;return}
- if(p==='leads'){renderLeads();return}renderOverview()
+ if(p==='leads'){renderLeads();return}
+if(p==='calendar'){renderCalendar();return}
+renderOverview()
 }
 function signedOut(){currentUser=null;currentBusiness=null;leads=[];showPage('account');message('Please log in to access your business leads.')}
 async function registerOwner(){
